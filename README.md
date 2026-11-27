@@ -72,4 +72,3 @@ Add it to any MCP client that runs stdio servers (Claude Code, Cursor, and other
 ```
 
 With Claude Code: `claude mcp add --transport stdio --env TRACE_API_URL=https://gettracehub.vercel.app/api --env TRACE_API_KEY=tr_live_... tracehub -- tracehub mcp`
-
