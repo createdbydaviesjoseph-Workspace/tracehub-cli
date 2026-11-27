@@ -1,6 +1,6 @@
 # TraceHub CLI
 
-`tracehub` is the TraceHub command-line tool and MCP server, shipped as one native binary. This repository holds the installers and the release binaries only. The TraceHub service lives at https://gettracehub.vercel.app.
+`tracehub` is the TraceHub command-line tool and MCP server, shipped as one native binary. This repository holds the installers and the release binaries only. The TraceHub service lives at https://gettracehub.dev.
 
 ## Install
 
@@ -22,11 +22,11 @@ Manual install: download the file for your platform and its `.sha256` from [Rele
 
 ## Set up
 
-1. Sign in with GitHub at https://gettracehub.vercel.app and create an API key (`tr_live_...`).
+1. Sign in with GitHub at https://gettracehub.dev and create an API key (`tr_live_...`).
 2. Point the CLI at the service:
 
 ```sh
-export TRACE_API_URL=https://gettracehub.vercel.app/api
+export TRACE_API_URL=https://gettracehub.dev/api
 export TRACE_API_KEY=tr_live_...
 ```
 
@@ -63,7 +63,7 @@ Add it to any MCP client that runs stdio servers (Claude Code, Cursor, and other
       "command": "tracehub",
       "args": ["mcp"],
       "env": {
-        "TRACE_API_URL": "https://gettracehub.vercel.app/api",
+        "TRACE_API_URL": "https://gettracehub.dev/api",
         "TRACE_API_KEY": "tr_live_..."
       }
     }
@@ -71,4 +71,4 @@ Add it to any MCP client that runs stdio servers (Claude Code, Cursor, and other
 }
 ```
 
-With Claude Code: `claude mcp add --transport stdio --env TRACE_API_URL=https://gettracehub.vercel.app/api --env TRACE_API_KEY=tr_live_... tracehub -- tracehub mcp`
+With Claude Code: `claude mcp add --transport stdio --env TRACE_API_URL=https://gettracehub.dev/api --env TRACE_API_KEY=tr_live_... tracehub -- tracehub mcp`
