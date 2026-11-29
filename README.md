@@ -2,6 +2,8 @@
 
 `tracehub` is the TraceHub command-line tool and MCP server, shipped as one native binary. This repository holds the installers and the release binaries only. The TraceHub service lives at https://gettracehub.dev.
 
+Current release: **v2.3.0**.
+
 ## Install
 
 macOS and Linux (x86_64), or macOS on Apple Silicon:
@@ -23,33 +25,46 @@ Manual install: download the file for your platform and its `.sha256` from [Rele
 ## Set up
 
 1. Sign in with GitHub at https://gettracehub.dev and create an API key (`tr_live_...`).
-2. Point the CLI at the service:
+2. Set the key. The CLI already talks to production unless you override the host:
 
 ```sh
-export TRACE_API_URL=https://gettracehub.dev/api
 export TRACE_API_KEY=tr_live_...
+# optional; defaults to https://gettracehub.dev/api
+# export TRACE_API_URL=https://gettracehub.dev/api
 ```
 
-`TRACE_API_URL` defaults to `http://127.0.0.1:43123/api`, so set it.
+Set `TRACE_LOCAL_VAULT_PATH` to an offline JSON vault if you want `record` and `sync-rules` to stay on disk.
 
 ## Usage
 
 ```text
 tracehub mcp
-tracehub record --title TEXT [--test-cmd CMD] [--lint-cmd CMD] [--stack a,b] [--private] [--author-type hybrid]
+tracehub record --title TEXT [--test-cmd CMD] [--lint-cmd CMD] [--stack a,b] [--private] [--author-type hybrid] [--runner local-verified]
+tracehub sync-rules
+tracehub report-outcome --trace UUID [--success true|false] [--note TEXT]
+tracehub audit
+tracehub verify-local [--lint-cmd CMD] [--test-cmd CMD]
 tracehub memory init [--forbidden prisma,moment] [--conventions TEXT]
 tracehub --version
 ```
 
-- `record` submits a snapshot of the current git repo as a trace. `--test-cmd` defaults to `npm test` and `--lint-cmd` to `npm run lint`. `--private` stores the trace in the Private Trace Vault (Pro or Team plan).
+- `record` submits a snapshot of the current git repo as a trace. `--test-cmd` defaults to `npm test` and `--lint-cmd` to `npm run lint`. `--private` stores the trace in the Private Trace Vault (Pro or Team plan). `--runner local-verified` runs those commands on this machine and submits a signed exit-code 0 log.
+- `sync-rules` writes the top stack-matched verified skills into `.cursorrules` and writes `tracehub.lock` from those registry rows.
+- `report-outcome` records a real-world success or failure for a trace.
+- `audit` re-checks each entry in `tracehub.lock` against the registry. Run `sync-rules` first if the lock file is missing.
+- `verify-local` replays lint and test commands on this machine before you trust a trace.
 - `memory init` detects your project's stack and syncs it, with any forbidden libraries and conventions, to TraceHub project memory.
-- `mcp` runs a stdio MCP server with the `fetch_kv_cached_trace` tool.
+- `mcp` runs a stdio MCP server (version 2.3.0) with `fetch_kv_cached_trace`, `fetch_stack_blueprint`, and `report_trace_outcome`. `fetch_stack_blueprint` loads a composition bundle and writes `tracehub.lock`. `report_trace_outcome` records a production success or failure for a trace (`trace_id` and `success` required, optional `note`).
 
 Example:
 
 ```sh
 tracehub record --title "Zero-Error Next.js Stripe Webhook" --stack nextjs,typescript,stripe --private
 tracehub memory init --forbidden prisma,moment
+tracehub sync-rules
+tracehub verify-local
+tracehub report-outcome --trace 11111111-1111-1111-1111-111111111111 --success true
+tracehub audit
 ```
 
 ## Use it as an MCP server
